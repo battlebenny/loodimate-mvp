@@ -36,6 +36,9 @@ export function SheetPage() {
   const [error, setError] = useState<string>()
   const [finishing, setFinishing] = useState(false)
   const [confirmEmpty, setConfirmEmpty] = useState(false)
+  // On touch devices the footer is hidden while a score is being typed: the keyboard leaves little room,
+  // and a long player list must stay readable above it.
+  const [typing, setTyping] = useState(false)
   const sheetRef = useRef(sheet)
   sheetRef.current = sheet
   // Saves and "Terminer" go through one queue so a late save never overwrites the finish.
@@ -120,6 +123,7 @@ export function SheetPage() {
 
   return (
     <AppShell
+      footerHidden={typing}
       back={() => {
         void sync()
         navigate('/')
@@ -211,7 +215,11 @@ export function SheetPage() {
               ))}
             </div>
           )}
-          <div className="flex flex-col gap-2">
+          <div
+            className="flex flex-col gap-2"
+            onFocus={(e) => e.target instanceof HTMLInputElement && window.matchMedia('(pointer: coarse)').matches && setTyping(true)}
+            onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setTyping(false)}
+          >
             {players.map((p) => (
               <ScoreBlock key={p.id} name={p.name} scores={sheet.scores[p.id] ?? []} onChange={(s) => update({ ...sheet, scores: { ...sheet.scores, [p.id]: s } })} />
             ))}
